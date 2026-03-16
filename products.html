@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Products — ShopEasy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="nav-brand">ShopEasy</a>
+    <div class="nav-search-wrap">
+        <span class="s-icon">🔍</span>
+        <input type="text" id="search" class="search-input" placeholder="Search products…" oninput="searchProduct()">
+    </div>
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="cart.html" class="cart-link">🛒 Cart <span class="cart-count">0</span></a></li>
+    </ul>
+</nav>
+
+<div class="products-hero">
+    <div class="section-label">Our Collection</div>
+    <h1 class="products-hero-title">All Products</h1>
+    <p class="products-hero-text">Showing <span id="products-count">30</span> products</p>
+</div>
+
+<div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCategory('All', this)">All</button>
+    <button class="filter-btn" onclick="filterCategory('Electronics', this)">📱 Electronics</button>
+    <button class="filter-btn" onclick="filterCategory('Fashion', this)">👕 Fashion</button>
+    <!-- FIX: category is "Appliances" in products data, not "Home" -->
+    <button class="filter-btn" onclick="filterCategory('Appliances', this)">🏠 Appliances</button>
+    <select class="sort-select" title="Sort Products" onchange="sortProducts(this.value)">
+        <option value="">Sort By</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+        <!-- FIX: removed "Most Reviewed" — products have no reviews field -->
+    </select>
+</div>
+
+<div class="container">
+    <div class="grid" id="productContainer"></div>
+</div>
+
+<footer>
+    <div class="footer-bottom footer-bottom-no-border">
+        <span>© 2025 ShopEasy. All rights reserved.</span>
+        <a href="index.html" class="footer-link">← Back to Home</a>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+    let currentFilter = 'All';
+
+    function filterCategory(cat, btn) {
+        currentFilter = cat;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const q = (document.getElementById('search')?.value || '').toLowerCase();
+        let filtered = currentFilter === 'All' ? products : products.filter(p => p.category === currentFilter);
+        if (q) filtered = filtered.filter(p =>
+            p.name.toLowerCase().includes(q) ||
+            p.desc.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q)
+        );
+        displayProducts(filtered);
+        const el = document.getElementById('products-count');
+        if (el) el.textContent = filtered.length;
+    }
+
+    function searchProduct() { applyFilters(); }
+
+    function sortProducts(val) {
+        const q = (document.getElementById('search')?.value || '').toLowerCase();
+        let filtered = currentFilter === 'All' ? [...products] : products.filter(p => p.category === currentFilter);
+        if (q) filtered = filtered.filter(p =>
+            p.name.toLowerCase().includes(q) ||
+            p.desc.toLowerCase().includes(q)
+        );
+        if (val === 'price-asc')  filtered.sort((a, b) => a.price - b.price);
+        else if (val === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+        else if (val === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+        displayProducts(filtered);
+        const el = document.getElementById('products-count');
+        if (el) el.textContent = filtered.length;
+    }
+
+    // FIX: pass products array explicitly
+    displayProducts(products);
+    updateCartCount();
+</script>
+</body>
+</html>

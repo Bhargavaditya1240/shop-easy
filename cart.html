@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart — ShopEasy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="nav-brand">ShopEasy</a>
+    <div class="nav-spacer"></div>
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <!-- FIX: changed id="cart-count" to class="cart-count" to match updateCartCount() selector -->
+        <li><a href="cart.html" class="cart-link">🛒 Cart <span class="cart-count">0</span></a></li>
+    </ul>
+</nav>
+<div class="container">
+    <div class="section-header section-header-mb">
+        <div class="section-header-left">
+            <div class="section-label">Your Selection</div>
+            <div class="section-title">Shopping Cart</div>
+        </div>
+        <a href="products.html" class="view-all">← Continue Shopping</a>
+    </div>
+    <div class="cart-layout">
+        <div id="cartItems"></div>
+        <div id="order-summary" class="order-summary">
+            <h3>Order Summary</h3>
+            <div id="order-summary-content"></div>
+        </div>
+    </div>
+</div>
+<footer>
+    <div class="footer-bottom footer-bottom-no-border">
+        <span>© 2025 ShopEasy.</span>
+        <a href="index.html" class="footer-link">← Back to Home</a>
+    </div>
+</footer>
+<script src="script.js"></script>
+<script>
+    displayCart();
+    updateCartCount();
+</script>
+</body>
+</html>

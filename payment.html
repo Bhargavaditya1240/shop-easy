@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment — ShopEasy</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* FIX: use CSS variables to match dark theme instead of hardcoded light colors */
+        .text-success {
+            color: #3a9e6e;
+        }
+
+        /* .hidden, .pay-method.active, .upi-option.active, .bank-option.active, .emi-option.active
+           are all already defined correctly in style.css — no overrides needed here */
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="nav-brand">ShopEasy</a>
+        <div class="nav-spacer"></div>
+        <ul>
+            <li><a href="cart.html">← Back to Cart</a></li>
+        </ul>
+    </nav>
+    <div class="container">
+        <div class="payment-wrap">
+            <div class="section-header section-header-mb">
+                <div class="section-header-left">
+                    <div class="section-label">Step 3 of 3</div>
+                    <div class="section-title">Secure Payment</div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="payment-card">
+                <h3 class="payment-card-title">Order Summary</h3>
+                <div id="order-summary-content"></div>
+            </div>
+
+            <!-- Payment Method Selection -->
+            <div class="payment-card">
+                <h3 class="payment-card-title">Select Payment Method</h3>
+                <div class="payment-methods">
+                    <div class="pay-method active" data-method="credit" onclick="selectPayMethod('credit', this)">
+                        <span class="pay-icon">💳</span>
+                        <span>Credit Card</span>
+                    </div>
+                    <div class="pay-method" data-method="debit" onclick="selectPayMethod('debit', this)">
+                        <span class="pay-icon">🏧</span>
+                        <span>Debit Card</span>
+                    </div>
+                    <div class="pay-method" data-method="upi" onclick="selectPayMethod('upi', this)">
+                        <span class="pay-icon">📱</span>
+                        <span>UPI</span>
+                    </div>
+                    <div class="pay-method" data-method="netbanking" onclick="selectPayMethod('netbanking', this)">
+                        <span class="pay-icon">🏦</span>
+                        <span>Net Banking</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credit Card Payment Form -->
+            <div id="credit-card-form" class="payment-card payment-form">
+                <h3 class="payment-card-title">💳 Credit Card Payment</h3>
+                <div class="card-fields">
+                    <div class="form-group full">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" id="card-number" class="form-input" placeholder="1234 5678 9012 3456"
+                            maxlength="19" oninput="formatCard(this)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Expiry Date</label>
+                        <input type="text" id="card-expiry" class="form-input" placeholder="MM / YY" maxlength="7">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CVV</label>
+                        <input type="password" id="card-cvv" class="form-input" placeholder="•••" maxlength="3">
+                    </div>
+                    <div class="form-group full">
+                        <label class="form-label">Cardholder Name</label>
+                        <input type="text" id="card-name" class="form-input" placeholder="Name on card">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Debit Card Payment Form -->
+            <div id="debit-card-form" class="payment-card payment-form hidden">
+                <h3 class="payment-card-title">🏧 Debit Card Payment</h3>
+                <div class="card-fields">
+                    <div class="form-group full">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" id="debit-card-number" class="form-input" placeholder="1234 5678 9012 3456"
+                            maxlength="19" oninput="formatDebitCard(this)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Expiry Date</label>
+                        <input type="text" id="debit-card-expiry" class="form-input" placeholder="MM / YY"
+                            maxlength="7">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CVV</label>
+                        <input type="password" id="debit-card-cvv" class="form-input" placeholder="•••" maxlength="3">
+                    </div>
+                    <div class="form-group full">
+                        <label class="form-label">Cardholder Name</label>
+                        <input type="text" id="debit-card-name" class="form-input" placeholder="Name on card">
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPI Payment Options -->
+            <div id="upi-form" class="payment-card payment-form hidden">
+                <h3 class="payment-card-title">📱 UPI Payment</h3>
+                <p class="payment-desc">Select your preferred UPI payment method:</p>
+                <div class="upi-options">
+                    <div class="upi-option active" data-upi="qr" onclick="selectUpiOption('qr', this)">
+                        <span class="upi-icon">⬡</span>
+                        <span class="upi-text">QR Code</span>
+                    </div>
+                    <div class="upi-option" data-upi="gpay" onclick="selectUpiOption('gpay', this)">
+                        <span class="upi-icon">📲</span>
+                        <span class="upi-text">GPay</span>
+                    </div>
+                    <div class="upi-option" data-upi="phonepe" onclick="selectUpiOption('phonepe', this)">
+                        <span class="upi-icon">📲</span>
+                        <span class="upi-text">PhonePe</span>
+                    </div>
+                    <div class="upi-option" data-upi="paytm" onclick="selectUpiOption('paytm', this)">
+                        <span class="upi-icon">📲</span>
+                        <span class="upi-text">Paytm</span>
+                    </div>
+                    <div class="upi-option" data-upi="upiid" onclick="selectUpiOption('upiid', this)">
+                        <span class="upi-icon">💰</span>
+                        <span class="upi-text">UPI ID</span>
+                    </div>
+                </div>
+
+                <!-- QR Code Display -->
+                <div id="upi-qr" class="upi-content">
+                    <div class="qr-display">
+                        <div class="qr-code">
+                            <img src="../qr.jpg" alt="">
+                        </div>
+                        <p class="qr-instruction">Scan QR Code with any UPI App</p>
+                        <p class="qr-amount">Pay Amount: ₹<span id="payment-amount">0</span></p>
+                    </div>
+                </div>
+
+                <!-- UPI App Selection -->
+                <div id="upi-app" class="upi-content hidden">
+                    <div class="app-select">
+                        <p>Click below to open your UPI app and complete the payment</p>
+                        <button class="btn btn-full" onclick="openUpiApp()">Open App & Pay</button>
+                    </div>
+                </div>
+
+                <!-- UPI ID Input -->
+                <div id="upi-id" class="upi-content hidden">
+                    <div class="form-group full">
+                        <label class="form-label">Enter Your UPI ID</label>
+                        <input type="text" class="form-input" placeholder="yourname@upi" id="upi-id-input">
+                    </div>
+                    <button class="btn btn-full btn-mt" onclick="verifyUpiId()">Verify & Pay</button>
+                </div>
+            </div>
+
+            <!-- Net Banking Form -->
+            <div id="netbanking-form" class="payment-card payment-form hidden">
+                <h3 class="payment-card-title">🏦 Net Banking</h3>
+                <p class="payment-desc">Select your bank:</p>
+                <div class="bank-grid">
+                    <div class="bank-option active" data-bank="sbi" onclick="selectBank('sbi', this)">
+                        <span class="bank-icon">🏦</span>
+                        <span class="bank-text">SBI</span>
+                    </div>
+                    <div class="bank-option" data-bank="hdfc" onclick="selectBank('hdfc', this)">
+                        <span class="bank-icon">🏦</span>
+                        <span class="bank-text">HDFC</span>
+                    </div>
+                    <div class="bank-option" data-bank="icici" onclick="selectBank('icici', this)">
+                        <span class="bank-icon">🏦</span>
+                        <span class="bank-text">ICICI</span>
+                    </div>
+                    <div class="bank-option" data-bank="axis" onclick="selectBank('axis', this)">
+                        <span class="bank-icon">🏦</span>
+                        <span class="bank-text">Axis</span>
+                    </div>
+                    <div class="bank-option" data-bank="kotak" onclick="selectBank('kotak', this)">
+                        <span class="bank-icon">🏦</span>
+                        <span class="bank-text">Kotak</span>
+                    </div>
+                    <div class="bank-option" data-bank="other" onclick="selectBank('other', this)">
+                        <span class="bank-icon">🏦</span>
+                        <span class="bank-text">Others</span>
+                    </div>
+                </div>
+                <div id="other-banks-list" class="other-banks hidden">
+                    <div class="form-group full">
+                        <label class="form-label">Select Bank</label>
+                        <select class="form-input" title="Select a bank for net banking">
+                            <option value="">Select a bank...</option>
+                            <option value="bob">Bank of Baroda</option>
+                            <option value="canara">Canara Bank</option>
+                            <option value="pnb">PNB</option>
+                            <option value="union">Union Bank</option>
+                            <option value="yes">Yes Bank</option>
+                            <option value="idbi">IDBI Bank</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMI Options -->
+            <div class="payment-card">
+                <h3 class="payment-card-title">💰 EMI Options (Optional)</h3>
+                <div class="emi-grid">
+                    <div class="emi-option active" onclick="selectEmi(this)"><strong>No EMI</strong><span>Pay
+                            full</span></div>
+                    <div class="emi-option" onclick="selectEmi(this)"><strong>3 Months</strong><span>0% interest</span>
+                    </div>
+                    <div class="emi-option" onclick="selectEmi(this)"><strong>6 Months</strong><span>Low interest</span>
+                    </div>
+                    <div class="emi-option" onclick="selectEmi(this)"><strong>12 Months</strong><span>Easy pay</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-full btn-lg" onclick="processPayment()">
+                🔒 Pay Securely Now - ₹<span id="btn-amount">0</span>
+            </button>
+
+            <div class="secure-badges">
+                <span class="secure-badge">🔒 SSL Secured</span>
+                <span class="secure-badge">✅ PCI Compliant</span>
+                <span class="secure-badge">🛡️ 100% Safe</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-bottom footer-bottom-no-border">
+            <span>© 2025 ShopEasy.</span>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Get payment totals from localStorage (stored from cart page)
+        const subtotal = parseInt(localStorage.getItem('paymentSubtotal')) || 0;
+        const shipping = parseInt(localStorage.getItem('paymentShipping')) || 0;
+        const tax = parseInt(localStorage.getItem('paymentTax')) || 0;
+        const discount = parseInt(localStorage.getItem('paymentDiscount')) || 0;
+        const total = parseInt(localStorage.getItem('paymentTotal')) || (subtotal + shipping + tax - discount);
+
+        // Update the payment amount displays
+        document.getElementById('payment-amount').textContent = total.toLocaleString();
+        document.getElementById('btn-amount').textContent = total.toLocaleString();
+
+        // Show order summary
+        const summaryContent = document.getElementById('order-summary-content');
+        if (summaryContent && total > 0) {
+            summaryContent.innerHTML = `
+            <div class="summary-row"><span>Subtotal</span><span>₹${subtotal.toLocaleString()}</span></div>
+            ${discount > 0 ? `<div class="summary-row"><span>Discount</span><span class="text-success">-₹${discount.toLocaleString()}</span></div>` : ''}
+            <div class="summary-row"><span>Shipping</span><span style="${shipping === 0 ? 'color:#3a9e6e' : ''}">${shipping === 0 ? 'FREE' : '₹' + shipping}</span></div>
+            <div class="summary-row"><span>GST (18%)</span><span>₹${tax.toLocaleString()}</span></div>
+            <div class="summary-row total"><span>Total to Pay</span><span>₹${total.toLocaleString()}</span></div>
+        `;
+        }
+
+        // Select payment method and show corresponding form
+        function selectPayMethod(method, el) {
+            document.querySelectorAll('.pay-method').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelectorAll('.payment-form').forEach(form => form.classList.add('hidden'));
+            if (method === 'credit') document.getElementById('credit-card-form').classList.remove('hidden');
+            else if (method === 'debit') document.getElementById('debit-card-form').classList.remove('hidden');
+            else if (method === 'upi') document.getElementById('upi-form').classList.remove('hidden');
+            else if (method === 'netbanking') document.getElementById('netbanking-form').classList.remove('hidden');
+        }
+
+        // Select UPI sub-option
+        function selectUpiOption(option, el) {
+            document.querySelectorAll('.upi-option').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelectorAll('.upi-content').forEach(c => c.classList.add('hidden'));
+            if (option === 'qr') document.getElementById('upi-qr').classList.remove('hidden');
+            else if (option === 'upiid') document.getElementById('upi-id').classList.remove('hidden');
+            else document.getElementById('upi-app').classList.remove('hidden');
+        }
+
+        // Select bank
+        function selectBank(bank, el) {
+            document.querySelectorAll('.bank-option').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+            if (bank === 'other') document.getElementById('other-banks-list').classList.remove('hidden');
+            else document.getElementById('other-banks-list').classList.add('hidden');
+        }
+
+        // Select EMI
+        function selectEmi(el) {
+            document.querySelectorAll('.emi-option').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // Format card number with spaces
+        function formatCard(el) {
+            let v = el.value.replace(/\D/g, '').substring(0, 16);
+            el.value = v.replace(/(.{4})/g, '$1 ').trim();
+        }
+
+        // Format debit card number with spaces
+        function formatDebitCard(el) {
+            let v = el.value.replace(/\D/g, '').substring(0, 16);
+            el.value = v.replace(/(.{4})/g, '$1 ').trim();
+        }
+
+        // Open UPI app
+        function openUpiApp() {
+            showToast('Redirecting to UPI app...', 'info');
+        }
+
+        // Verify UPI ID
+        function verifyUpiId() {
+            const upiId = document.getElementById('upi-id-input').value;
+            if (upiId && upiId.includes('@')) {
+                showToast('UPI ID verified! Ready to pay', 'success');
+            } else {
+                showToast('Please enter a valid UPI ID', 'error');
+            }
+        }
+
+        // Process payment
+        function processPayment() {
+            const activeMethod = document.querySelector('.pay-method.active').dataset.method;
+
+            if (activeMethod === 'credit') {
+                const cardNumber = document.getElementById('card-number').value;
+                const cardExpiry = document.getElementById('card-expiry').value;
+                const cardCvv = document.getElementById('card-cvv').value;
+                const cardName = document.getElementById('card-name').value;
+                if (cardNumber.replace(/\s/g, '').length < 16) { showToast('Please enter valid card details', 'error'); return; }
+                if (cardExpiry.length < 5) { showToast('Please enter expiry date', 'error'); return; }
+                if (cardCvv.length < 3) { showToast('Please enter CVV', 'error'); return; }
+                if (cardName.trim().length < 2) { showToast('Please enter cardholder name', 'error'); return; }
+            }
+
+            if (activeMethod === 'debit') {
+                const cardNumber = document.getElementById('debit-card-number').value;
+                const cardExpiry = document.getElementById('debit-card-expiry').value;
+                const cardCvv = document.getElementById('debit-card-cvv').value;
+                const cardName = document.getElementById('debit-card-name').value;
+                if (cardNumber.replace(/\s/g, '').length < 16) { showToast('Please enter valid card details', 'error'); return; }
+                if (cardExpiry.length < 5) { showToast('Please enter expiry date', 'error'); return; }
+                if (cardCvv.length < 3) { showToast('Please enter CVV', 'error'); return; }
+                if (cardName.trim().length < 2) { showToast('Please enter cardholder name', 'error'); return; }
+            }
+
+            if (activeMethod === 'netbanking') {
+                const activeBank = document.querySelector('.bank-option.active');
+                if (!activeBank) { showToast('Please select a bank', 'error'); return; }
+            }
+
+            if (activeMethod === 'upi') {
+                const activeUpi = document.querySelector('.upi-option.active').dataset.upi;
+                if (activeUpi === 'upiid') {
+                    const upiId = document.getElementById('upi-id-input').value;
+                    if (!upiId || !upiId.includes('@')) { showToast('Please enter a valid UPI ID', 'error'); return; }
+                }
+            }
+
+            showToast('Payment successful! Order placed 🎉', 'success');
+            setTimeout(() => {
+                localStorage.removeItem('cart');
+                localStorage.removeItem('paymentTotal');
+                localStorage.removeItem('paymentSubtotal');
+                localStorage.removeItem('paymentShipping');
+                localStorage.removeItem('paymentTax');
+                localStorage.removeItem('paymentDiscount');
+                localStorage.removeItem('couponDiscount');
+                window.location.href = 'index.html';
+            }, 2000);
+        }
+    </script>
+</body>
+
+</html>

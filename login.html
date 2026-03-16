@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — ShopEasy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="nav-brand">ShopEasy</a>
+    <div class="nav-spacer"></div>
+    <ul><li><a href="index.html">Home</a></li></ul>
+</nav>
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="logo">ShopEasy</div>
+        <h2>Welcome back</h2>
+        <p class="subtitle">Sign in to access your account</p>
+        <form>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" placeholder="Enter your password">
+            </div>
+            <div class="form-link-right">
+                <a href="#" class="footer-link">Forgot password?</a>
+            </div>
+            <!-- FIX: type was '✓' (icon), must be 'success' to match toast CSS class -->
+            <button type="button" class="btn btn-primary btn-full btn-mt" onclick="showToast('Login successful!', 'success')">Sign In</button>
+        </form>
+        <div class="auth-footer">Don't have an account? <a href="register.html">Create one</a></div>
+    </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
